@@ -3,310 +3,446 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>ZISAN AI — Beyond Limits</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ZISAN AI</title>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.8.0/mammoth.browser.min.js"></script>
+
 <style>
 *{box-sizing:border-box}
-:root{
- --bg:#0b0b12;--panel:#12121d;--card:#191927;
- --purple:#9665ff;--text:#f5f2ff;--muted:#85839b;
-}
-body{
- margin:0;background:var(--bg);color:var(--text);
- font-family:Inter,system-ui,Arial,sans-serif;height:100dvh;
- overflow:hidden;
-}
-button,input,select{font:inherit}
-.app{display:flex;height:100dvh}
-.sidebar{
- width:255px;background:#101019;border-right:1px solid #252436;
- padding:20px 14px;display:flex;flex-direction:column;gap:22px;
-}
-.brand{display:flex;align-items:center;gap:11px;font-size:21px;font-weight:800}
-.brand-icon{
- width:40px;height:40px;border-radius:13px;
- display:grid;place-items:center;
- background:linear-gradient(135deg,#a779ff,#5933c7);
- box-shadow:0 0 24px #8050e966;font-size:22px;
-}
-.new{
- background:#211b34;color:white;border:1px solid #41305f;
- padding:13px;border-radius:12px;text-align:left;
- cursor:pointer;
-}
-.side-title{font-size:11px;color:var(--muted);letter-spacing:2px}
-.history{color:#aaa8bb;font-size:13px;line-height:2}
-.profile{
- margin-top:auto;background:#191925;padding:12px;border-radius:13px;
- display:flex;align-items:center;gap:10px;font-size:13px
-}
-.avatar{
- width:34px;height:34px;border-radius:50%;
- display:grid;place-items:center;background:#7044ce
-}
+body{margin:0;background:#0c0915;color:#eee;font-family:Arial,sans-serif}
+.app{display:flex;height:100vh;overflow:hidden}
+.sidebar{width:270px;background:#151020;border-right:1px solid #30243f;padding:16px;display:flex;flex-direction:column;flex-shrink:0}
+.logo{font-size:23px;font-weight:bold;color:#bd8aff;margin:8px 0 25px}
+.new-btn{background:#8b45df;color:white;border:0;border-radius:10px;padding:13px;cursor:pointer;font-size:15px}
+.history-title{font-size:12px;color:#9e91ae;margin:25px 5px 10px}
+.history{overflow-y:auto;flex:1}
+.chat-item{display:flex;align-items:center;gap:7px;padding:11px;border-radius:9px;cursor:pointer;color:#d8cde4;margin-bottom:5px}
+.chat-item:hover,.chat-item.active{background:#30213f}
+.chat-name{flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:13px}
+.delete-btn{border:0;background:transparent;color:#a99bb8;cursor:pointer;font-size:16px}
+.delete-btn:hover{color:#ff7777}
+.sidebar-footer{font-size:12px;color:#82758f;padding:12px 4px}
 .main{flex:1;display:flex;flex-direction:column;min-width:0}
-.top{
- height:70px;border-bottom:1px solid #252436;
- display:flex;align-items:center;justify-content:space-between;
- padding:0 24px;
-}
-.model{
- background:#1a1927;border:1px solid #343047;color:white;
- padding:10px;border-radius:10px;max-width:180px;
-}
-.status{font-size:12px;color:#8d82a8}
-.content{
- flex:1;overflow:auto;padding:30px 18px 20px;
-}
-.center{max-width:800px;margin:auto}
-.welcome{text-align:center;padding:7vh 0 30px}
-.orb{
- width:85px;height:85px;margin:auto auto 25px;
- border-radius:28px;display:grid;place-items:center;
- font-size:38px;
- background:linear-gradient(135deg,#9b6cff,#4825a3);
- box-shadow:0 0 65px #8651ff66;
- animation:float 3s ease-in-out infinite;
-}
-@keyframes float{50%{transform:translateY(-8px)}}
-h1{font-size:clamp(30px,5vw,48px);margin:10px 0}
-.gradient{
- background:linear-gradient(90deg,#c7a8ff,#8351ff);
- color:transparent;background-clip:text;
-}
-.sub{color:var(--muted);font-size:14px}
-.suggestions{
- display:grid;grid-template-columns:repeat(2,1fr);
- gap:12px;margin:25px 0;
-}
-.suggestion{
- background:var(--card);border:1px solid #29283b;
- padding:17px;border-radius:15px;color:white;
- text-align:left;cursor:pointer;transition:.2s;
-}
-.suggestion:hover{border-color:var(--purple);transform:translateY(-2px)}
-.suggestion b{display:block;margin:7px 0}
-.suggestion small{color:var(--muted)}
-.messages{display:flex;flex-direction:column;gap:20px}
-.msg{display:flex;gap:12px;align-items:flex-start}
-.msg.user{justify-content:flex-end}
-.bubble{
- max-width:85%;padding:14px 17px;border-radius:16px;
- line-height:1.7;white-space:pre-wrap;overflow-wrap:anywhere;
- font-size:14px;
-}
-.ai .bubble{background:#191925;border:1px solid #2c2940}
-.user .bubble{background:#633ac0}
-.mini-avatar{
- min-width:32px;height:32px;border-radius:11px;
- display:grid;place-items:center;background:#7246ce;
-}
-.composer-area{
- padding:15px 18px 12px;background:linear-gradient(transparent,#0b0b12 25%);
-}
-.composer{
- max-width:800px;margin:auto;display:flex;align-items:center;
- gap:10px;padding:9px;background:#171722;
- border:1px solid #38304e;border-radius:18px;
- box-shadow:0 0 35px #7544d51a;
-}
-.composer:focus-within{border-color:#9061ed}
-.composer input{
- flex:1;min-width:0;background:transparent;border:0;
- outline:0;color:white;padding:12px;font-size:15px;
-}
-.send{
- width:43px;height:43px;border:0;border-radius:13px;
- background:linear-gradient(135deg,#a176ff,#6537cb);
- color:white;font-size:20px;cursor:pointer;
-}
-.send:disabled{opacity:.5}
-.disclaimer{text-align:center;color:#69677c;font-size:10px;margin:10px}
-@media(max-width:650px){
- .sidebar{display:none}
- .top{height:62px;padding:0 13px}
- .content{padding:15px 13px}
- .welcome{padding-top:8vh}
- .suggestions{gap:8px}
- .suggestion{padding:13px}
- .composer-area{padding:10px}
- .bubble{max-width:90%}
+.topbar{height:65px;border-bottom:1px solid #30243f;display:flex;align-items:center;padding:0 20px;gap:12px}
+.menu-btn{display:none;background:none;border:0;color:white;font-size:22px}
+select{background:#21172e;color:#eee;border:1px solid #49345f;border-radius:8px;padding:9px;max-width:190px}
+.top-label{color:#b99bd8;font-size:13px}
+.messages{flex:1;overflow-y:auto;padding:25px 5%;display:flex;flex-direction:column;gap:18px}
+.welcome{text-align:center;margin:auto;max-width:600px}
+.welcome h1{font-size:36px;color:#c18aff;margin-bottom:10px}
+.welcome p{color:#a99bb8}
+.suggestions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:25px}
+.suggestion{background:#1c1528;border:1px solid #382749;padding:14px;border-radius:12px;color:#d9c8ec;cursor:pointer;text-align:left}
+.suggestion:hover{background:#30213f}
+.message{max-width:850px;width:fit-content;max-width:90%;padding:14px 17px;border-radius:14px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere}
+.user{align-self:flex-end;background:#56318a;color:white}
+.ai{align-self:flex-start;background:#1d1728;border:1px solid #392a4b;color:#eee}
+.message-actions{text-align:right;margin-top:8px}
+.copy-btn{border:0;background:transparent;color:#bca4d5;cursor:pointer;font-size:12px}
+.composer-wrap{padding:12px 5% 20px}
+.composer{max-width:900px;margin:auto;background:#1b1426;border:1px solid #49345f;border-radius:16px;padding:10px}
+textarea{width:100%;resize:none;min-height:55px;max-height:180px;background:transparent;color:white;border:0;outline:0;font-size:15px;padding:10px}
+.composer-bottom{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.tools{display:flex;align-items:center;gap:8px}
+.upload-btn{background:#30213f;color:#d8c3ee;padding:9px 12px;border-radius:9px;cursor:pointer;font-size:13px}
+#fileInput{display:none}
+.send-btn{background:#914ce0;color:white;border:0;border-radius:9px;padding:10px 20px;cursor:pointer}
+.send-btn:disabled{opacity:.5}
+.file-info{font-size:12px;color:#b99bd8;padding:5px 10px;overflow-wrap:anywhere}
+.status{text-align:center;color:#8f7ca1;font-size:12px;margin-top:8px}
+@media(max-width:700px){
+.sidebar{position:fixed;z-index:5;left:-280px;top:0;bottom:0;transition:.25s}
+.sidebar.open{left:0}
+.menu-btn{display:block}
+.topbar{padding:0 12px}
+.messages{padding:18px 12px}
+.composer-wrap{padding:10px}
+.suggestions{grid-template-columns:1fr}
+.welcome h1{font-size:29px}
 }
 </style>
 </head>
+
 <body>
 <div class="app">
 
-<aside class="sidebar">
- <div class="brand">
-  <div class="brand-icon">✦</div>
-  ZISAN AI
- </div>
-
- <button class="new" id="newChat">＋ New Conversation</button>
-
- <div class="side-title">WORKSPACE</div>
- <div class="history">✧ &nbsp; Explore AI<br>⌘ &nbsp; Conversations</div>
-
- <div class="profile">
-  <div class="avatar">Z</div>
-  <div><b>ZISAN AI</b><br><span style="color:#888">Personal AI</span></div>
- </div>
+<aside class="sidebar" id="sidebar">
+  <div class="logo">✦ ZISAN AI</div>
+  <button class="new-btn" onclick="newChat()">＋ New Conversation</button>
+  <div class="history-title">CHAT HISTORY</div>
+  <div class="history" id="historyList"></div>
+  <div class="sidebar-footer">ZISAN AI • Your AI Assistant</div>
 </aside>
 
 <main class="main">
- <header class="top">
-  <div style="font-weight:700">✦ <span class="gradient">ZISAN AI</span></div>
-  <select class="model" id="model">
-   <option value="deepseek-v4.1-flash-1017">DeepSeek</option>
-   <option value="gpt-6.2-astra">GPT Astra</option>
-   <option value="gpt-6.2-sol">GPT Sol</option>
-   <option value="claude-opus-5.5">Claude Opus</option>
-   <option value="gemini-4-carbon">Gemini</option>
-   <option value="qwen4-max">Qwen Max</option>
-   <option value="glm-5.4">GLM</option>
-   <option value="kimi-k3.1-pro">Kimi Pro</option>
-  </select>
- </header>
+  <header class="topbar">
+    <button class="menu-btn" onclick="toggleSidebar()">☰</button>
+    <span class="top-label">Model</span>
+    <select id="model">
+      <option value="deepseek">DeepSeek</option>
+      <option value="gpt-astra">GPT Astra</option>
+      <option value="gpt-sol">GPT Sol</option>
+      <option value="claude-opus">Claude Opus</option>
+      <option value="gemini">Gemini</option>
+      <option value="qwen-max">Qwen Max</option>
+      <option value="glm">GLM</option>
+      <option value="kimi">Kimi</option>
+    </select>
+  </header>
 
- <section class="content" id="content">
-  <div class="center">
-   <div class="welcome" id="welcome">
-    <div class="orb">✦</div>
-    <div class="status">YOUR PERSONAL AI ASSISTANT</div>
-    <h1>Intelligence,<br><span class="gradient">Beyond Limits.</span></h1>
-    <p class="sub">What would you like to explore today?</p>
-
-    <div class="suggestions">
-     <button class="suggestion" data-prompt="Write a Python program for beginners">
-      ⚡ <b>Code Assistant</b><small>Build something amazing</small>
-     </button>
-     <button class="suggestion" data-prompt="Teach me an interesting science fact">
-      ◈ <b>Learn Something</b><small>Explore new knowledge</small>
-     </button>
-     <button class="suggestion" data-prompt="Give me creative YouTube video ideas">
-      ✧ <b>Creative Ideas</b><small>Make something unique</small>
-     </button>
-     <button class="suggestion" data-prompt="Help me solve a difficult math problem">
-      ⌘ <b>Problem Solver</b><small>Find the solution</small>
-     </button>
+  <section class="messages" id="messages">
+    <div class="welcome" id="welcome">
+      <h1>Welcome to ZISAN AI ✦</h1>
+      <p>Your personal AI assistant. Ask anything and start creating.</p>
+      <div class="suggestions">
+        <button class="suggestion" onclick="useSuggestion('Explain quantum physics simply')">Explain something<br><small>Learn a difficult topic</small></button>
+        <button class="suggestion" onclick="useSuggestion('Write a professional email')">Write an email<br><small>Create professional content</small></button>
+        <button class="suggestion" onclick="useSuggestion('Write a Python program for beginners')">Write code<br><small>Build something new</small></button>
+        <button class="suggestion" onclick="useSuggestion('Give me 5 creative business ideas')">Get ideas<br><small>Explore new possibilities</small></button>
+      </div>
     </div>
-   </div>
-   <div class="messages" id="messages"></div>
-  </div>
- </section>
+  </section>
 
- <div class="composer-area">
-  <form class="composer" id="form">
-   <input id="input" placeholder="Message ZISAN AI..." autocomplete="off" required>
-   <button class="send" id="send" type="submit">↑</button>
-  </form>
-  <div class="disclaimer">ZISAN AI may make mistakes. Verify important information.</div>
- </div>
+  <div class="composer-wrap">
+    <div class="composer">
+      <textarea id="prompt" placeholder="Message ZISAN AI..." rows="2"></textarea>
+      <div class="file-info" id="fileInfo"></div>
+      <div class="composer-bottom">
+        <div class="tools">
+          <label class="upload-btn" for="fileInput">＋ Attach files</label>
+          <input type="file" id="fileInput" multiple accept=".txt,.md,.csv,.json,.pdf,.docx">
+        </div>
+        <button class="send-btn" id="sendBtn" onclick="sendMessage()">Send ↑</button>
+      </div>
+    </div>
+    <div class="status" id="status">AI can make mistakes. Check important information.</div>
+  </div>
 </main>
 </div>
 
 <script>
-const API="https://zisan-ai-api.shariarkhan950.workers.dev";
-const messagesEl=document.getElementById("messages");
-const content=document.getElementById("content");
-const form=document.getElementById("form");
-const input=document.getElementById("input");
-const send=document.getElementById("send");
-const model=document.getElementById("model");
+const API_URL = "https://zisan-ai-api.shariarkhan950.workers.dev";
 
-let history=[];
+let chats = [];
+let currentChatId = null;
+let selectedFiles = [];
+let busy = false;
 
-function addMessage(text,type){
- document.getElementById("welcome")?.remove();
- const row=document.createElement("div");
- row.className="msg "+type;
+const messagesEl = document.getElementById("messages");
+const promptEl = document.getElementById("prompt");
+const fileInput = document.getElementById("fileInput");
 
- if(type==="ai"){
-  const icon=document.createElement("div");
-  icon.className="mini-avatar";
-  icon.textContent="✦";
-  row.appendChild(icon);
- }
-
- const bubble=document.createElement("div");
- bubble.className="bubble";
- bubble.textContent=text;
- row.appendChild(bubble);
- messagesEl.appendChild(row);
- content.scrollTop=content.scrollHeight;
- return bubble;
+function loadChats(){
+  try{
+    chats = JSON.parse(localStorage.getItem("zisan_ai_chats") || "[]");
+    if(!Array.isArray(chats)) chats = [];
+  }catch(e){chats=[];}
+  renderHistory();
 }
 
-async function ask(question){
- if(!question.trim() || send.disabled)return;
+function saveChats(){
+  try{
+    localStorage.setItem("zisan_ai_chats",JSON.stringify(chats));
+    document.getElementById("status").textContent =
+      "AI can make mistakes. Check important information.";
+  }catch(e){
+    document.getElementById("status").textContent =
+      "Storage full. Some chat history may not be saved.";
+  }
+}
 
- addMessage(question,"user");
- history.push({role:"user",content:question});
- send.disabled=true;
- input.disabled=true;
+function currentChat(){
+  return chats.find(c=>c.id===currentChatId);
+}
 
- const loading=addMessage("✦ Thinking...","ai");
+function newChat(){
+  currentChatId=null;
+  selectedFiles=[];
+  fileInput.value="";
+  updateFileInfo();
+  promptEl.value="";
+  renderMessages();
+  renderHistory();
+  document.getElementById("sidebar").classList.remove("open");
+}
 
- try{
-  const res=await fetch(API,{
-   method:"POST",
-   headers:{"Content-Type":"application/json"},
-   body:JSON.stringify({
-    model:model.value,
-    messages:history
-   })
+function createChat(){
+  const chat={
+    id:Date.now().toString(),
+    title:"New Conversation",
+    model:document.getElementById("model").value,
+    messages:[],
+    updatedAt:Date.now()
+  };
+  chats.unshift(chat);
+  currentChatId=chat.id;
+  return chat;
+}
+
+function openChat(id){
+  const chat=chats.find(c=>c.id===id);
+  if(!chat)return;
+  currentChatId=id;
+  selectedFiles=[];
+  fileInput.value="";
+  updateFileInfo();
+  document.getElementById("model").value=chat.model || "deepseek";
+  renderMessages();
+  renderHistory();
+  document.getElementById("sidebar").classList.remove("open");
+}
+
+function deleteChat(id,event){
+  event.stopPropagation();
+  if(!confirm("Delete this conversation?"))return;
+  chats=chats.filter(c=>c.id!==id);
+  if(currentChatId===id)currentChatId=null;
+  saveChats();
+  renderHistory();
+  renderMessages();
+}
+
+function renderHistory(){
+  const list=document.getElementById("historyList");
+  list.innerHTML="";
+  chats.forEach(chat=>{
+    const item=document.createElement("div");
+    item.className="chat-item"+(chat.id===currentChatId?" active":"");
+    item.onclick=()=>openChat(chat.id);
+
+    const name=document.createElement("span");
+    name.className="chat-name";
+    name.textContent=chat.title || "New Conversation";
+
+    const del=document.createElement("button");
+    del.className="delete-btn";
+    del.textContent="×";
+    del.title="Delete chat";
+    del.onclick=(e)=>deleteChat(chat.id,e);
+
+    item.append(name,del);
+    list.appendChild(item);
   });
-
-  const data=await res.json();
-  if(!res.ok) {
-  const detail = data.error || data.message || data;
-  throw new Error(
-    typeof detail === "string"
-      ? detail
-      : JSON.stringify(detail)
-  );
-}
-  const answer=data.choices?.[0]?.message?.content;
-  if(!answer)throw new Error("No AI response received");
-
-  loading.textContent=answer;
-  history.push({role:"assistant",content:answer});
-
- }catch(e){
-  loading.textContent="⚠️ "+e.message;
-  history.pop();
- }finally{
-  send.disabled=false;
-  input.disabled=false;
-  input.focus();
-  content.scrollTop=content.scrollHeight;
- }
 }
 
-form.addEventListener("submit",e=>{
- e.preventDefault();
- const q=input.value.trim();
- if(!q)return;
- input.value="";
- ask(q);
+function renderMessages(){
+  messagesEl.innerHTML="";
+  const chat=currentChat();
+  if(!chat || !chat.messages.length){
+    messagesEl.innerHTML=`
+      <div class="welcome" id="welcome">
+        <h1>Welcome to ZISAN AI ✦</h1>
+        <p>Your personal AI assistant. Ask anything and start creating.</p>
+        <div class="suggestions">
+          <button class="suggestion" onclick="useSuggestion('Explain quantum physics simply')">Explain something<br><small>Learn a difficult topic</small></button>
+          <button class="suggestion" onclick="useSuggestion('Write a professional email')">Write an email<br><small>Create professional content</small></button>
+          <button class="suggestion" onclick="useSuggestion('Write a Python program for beginners')">Write code<br><small>Build something new</small></button>
+          <button class="suggestion" onclick="useSuggestion('Give me 5 creative business ideas')">Get ideas<br><small>Explore new possibilities</small></button>
+        </div>
+      </div>`;
+    return;
+  }
+
+  chat.messages.forEach((msg,index)=>{
+    addMessageElement(msg.role,msg.display || msg.content,index);
+  });
+  messagesEl.scrollTop=messagesEl.scrollHeight;
+}
+
+function addMessageElement(role,content,index){
+  const bubble=document.createElement("div");
+  bubble.className="message "+(role==="user"?"user":"ai");
+  const text=document.createElement("div");
+  text.textContent=content;
+  bubble.appendChild(text);
+
+  if(role==="assistant"){
+    const actions=document.createElement("div");
+    actions.className="message-actions";
+    const copy=document.createElement("button");
+    copy.className="copy-btn";
+    copy.textContent="Copy";
+    copy.onclick=()=>copyText(content);
+    actions.appendChild(copy);
+    bubble.appendChild(actions);
+  }
+  messagesEl.appendChild(bubble);
+}
+
+function addMessage(role,content,display){
+  const chat=currentChat() || createChat();
+  chat.messages.push({role,content,display:display || content});
+  chat.updatedAt=Date.now();
+  if(role==="user" && chat.title==="New Conversation"){
+    chat.title=(display || content).slice(0,35) || "New Conversation";
+  }
+  saveChats();
+  renderHistory();
+  renderMessages();
+}
+
+function useSuggestion(text){
+  promptEl.value=text;
+  promptEl.focus();
+}
+
+function toggleSidebar(){
+  document.getElementById("sidebar").classList.toggle("open");
+}
+
+function copyText(text){
+  navigator.clipboard.writeText(text).then(()=>{
+    document.getElementById("status").textContent="Copied!";
+    setTimeout(()=>document.getElementById("status").textContent=
+      "AI can make mistakes. Check important information.",1500);
+  }).catch(()=>alert("Copy failed"));
+}
+
+fileInput.addEventListener("change",()=>{
+  const files=Array.from(fileInput.files || []);
+  if(files.length+selectedFiles.length>5){
+    alert("Maximum 5 files allowed.");
+    fileInput.value="";
+    return;
+  }
+
+  for(const file of files){
+    if(file.size>10*1024*1024){
+      alert(file.name+" is larger than 10 MB.");
+      continue;
+    }
+    selectedFiles.push(file);
+  }
+  fileInput.value="";
+  updateFileInfo();
 });
 
-document.querySelectorAll(".suggestion").forEach(btn=>{
- btn.addEventListener("click",()=>ask(btn.dataset.prompt));
+function updateFileInfo(){
+  document.getElementById("fileInfo").textContent=
+    selectedFiles.length
+    ? "📎 "+selectedFiles.map(f=>f.name).join(", ")
+    : "";
+}
+
+async function extractFile(file){
+  const ext=file.name.split(".").pop().toLowerCase();
+
+  if(["txt","md","csv","json"].includes(ext)){
+    return await file.text();
+  }
+
+  if(ext==="docx"){
+    const result=await mammoth.extractRawText({arrayBuffer:await file.arrayBuffer()});
+    return result.value;
+  }
+
+  if(ext==="pdf"){
+    const pdfjs=window.pdfjsLib;
+    pdfjs.GlobalWorkerOptions.workerSrc=
+      "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+    const pdf=await pdfjs.getDocument({data:await file.arrayBuffer()}).promise;
+    let output="";
+    for(let i=1;i<=pdf.numPages;i++){
+      const page=await pdf.getPage(i);
+      const content=await page.getTextContent();
+      output+=content.items.map(x=>x.str).join(" ")+"\n";
+    }
+    return output;
+  }
+
+  throw new Error("Unsupported file: "+file.name);
+}
+
+async function sendMessage(){
+  if(busy)return;
+
+  const question=promptEl.value.trim();
+  if(!question && !selectedFiles.length)return;
+
+  busy=true;
+  document.getElementById("sendBtn").disabled=true;
+  document.getElementById("status").textContent="Preparing your message...";
+
+  try{
+    let fileText="";
+    const fileNames=selectedFiles.map(f=>f.name);
+
+    for(const file of selectedFiles){
+      const extracted=await extractFile(file);
+      fileText+=`\n\n--- FILE: ${file.name} ---\n${extracted.slice(0,12000)}`;
+    }
+
+    const visibleText=question || "Please analyze the attached file(s).";
+    const fullText=visibleText+fileText;
+
+    if(!currentChat())createChat();
+
+    addMessage("user",fullText,
+      visibleText+(fileNames.length?"\n📎 "+fileNames.join(", "):""));
+
+    promptEl.value="";
+    selectedFiles=[];
+    updateFileInfo();
+
+    document.getElementById("status").textContent="ZISAN AI is thinking...";
+
+    const chat=currentChat();
+    const model=document.getElementById("model").value;
+    chat.model=model;
+
+    const response=await fetch(API_URL,{
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({
+        model:model,
+        messages:chat.messages.map(m=>({
+          role:m.role,
+          content:m.content
+        }))
+      })
+    });
+
+    if(!response.ok){
+      throw new Error("API error: "+response.status);
+    }
+
+    const data=await response.json();
+    const answer=data.choices?.[0]?.message?.content ||
+      data.message || data.response || data.output;
+
+    if(!answer)throw new Error("No answer received from API.");
+
+    addMessage("assistant",String(answer));
+  }catch(error){
+    console.error(error);
+    addMessage("assistant","Sorry! Error: "+error.message);
+  }finally{
+    busy=false;
+    document.getElementById("sendBtn").disabled=false;
+    document.getElementById("status").textContent=
+      "AI can make mistakes. Check important information.";
+  }
+}
+
+promptEl.addEventListener("keydown",e=>{
+  if(e.key==="Enter" && !e.shiftKey){
+    e.preventDefault();
+    sendMessage();
+  }
 });
 
-document.getElementById("newChat").addEventListener("click",()=>{
- history=[];
- messagesEl.innerHTML="";
- document.querySelector(".center").prepend(
-  Object.assign(document.createElement("div"),{
-   className:"welcome",id:"welcome",innerHTML:
-   '<div class="orb">✦</div><div class="status">YOUR PERSONAL AI ASSISTANT</div><h1>Intelligence,<br><span class="gradient">Beyond Limits.</span></h1><p class="sub">What would you like to explore today?</p>'
-  })
- );
- input.value="";
+document.getElementById("model").addEventListener("change",()=>{
+  const chat=currentChat();
+  if(chat){
+    chat.model=document.getElementById("model").value;
+    saveChats();
+  }
 });
+
+loadChats();
+renderMessages();
 </script>
 </body>
 </html>
