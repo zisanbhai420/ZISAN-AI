@@ -1,0 +1,306 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ZISAN AI — Beyond Limits</title>
+<style>
+*{box-sizing:border-box}
+:root{
+ --bg:#0b0b12;--panel:#12121d;--card:#191927;
+ --purple:#9665ff;--text:#f5f2ff;--muted:#85839b;
+}
+body{
+ margin:0;background:var(--bg);color:var(--text);
+ font-family:Inter,system-ui,Arial,sans-serif;height:100dvh;
+ overflow:hidden;
+}
+button,input,select{font:inherit}
+.app{display:flex;height:100dvh}
+.sidebar{
+ width:255px;background:#101019;border-right:1px solid #252436;
+ padding:20px 14px;display:flex;flex-direction:column;gap:22px;
+}
+.brand{display:flex;align-items:center;gap:11px;font-size:21px;font-weight:800}
+.brand-icon{
+ width:40px;height:40px;border-radius:13px;
+ display:grid;place-items:center;
+ background:linear-gradient(135deg,#a779ff,#5933c7);
+ box-shadow:0 0 24px #8050e966;font-size:22px;
+}
+.new{
+ background:#211b34;color:white;border:1px solid #41305f;
+ padding:13px;border-radius:12px;text-align:left;
+ cursor:pointer;
+}
+.side-title{font-size:11px;color:var(--muted);letter-spacing:2px}
+.history{color:#aaa8bb;font-size:13px;line-height:2}
+.profile{
+ margin-top:auto;background:#191925;padding:12px;border-radius:13px;
+ display:flex;align-items:center;gap:10px;font-size:13px
+}
+.avatar{
+ width:34px;height:34px;border-radius:50%;
+ display:grid;place-items:center;background:#7044ce
+}
+.main{flex:1;display:flex;flex-direction:column;min-width:0}
+.top{
+ height:70px;border-bottom:1px solid #252436;
+ display:flex;align-items:center;justify-content:space-between;
+ padding:0 24px;
+}
+.model{
+ background:#1a1927;border:1px solid #343047;color:white;
+ padding:10px;border-radius:10px;max-width:180px;
+}
+.status{font-size:12px;color:#8d82a8}
+.content{
+ flex:1;overflow:auto;padding:30px 18px 20px;
+}
+.center{max-width:800px;margin:auto}
+.welcome{text-align:center;padding:7vh 0 30px}
+.orb{
+ width:85px;height:85px;margin:auto auto 25px;
+ border-radius:28px;display:grid;place-items:center;
+ font-size:38px;
+ background:linear-gradient(135deg,#9b6cff,#4825a3);
+ box-shadow:0 0 65px #8651ff66;
+ animation:float 3s ease-in-out infinite;
+}
+@keyframes float{50%{transform:translateY(-8px)}}
+h1{font-size:clamp(30px,5vw,48px);margin:10px 0}
+.gradient{
+ background:linear-gradient(90deg,#c7a8ff,#8351ff);
+ color:transparent;background-clip:text;
+}
+.sub{color:var(--muted);font-size:14px}
+.suggestions{
+ display:grid;grid-template-columns:repeat(2,1fr);
+ gap:12px;margin:25px 0;
+}
+.suggestion{
+ background:var(--card);border:1px solid #29283b;
+ padding:17px;border-radius:15px;color:white;
+ text-align:left;cursor:pointer;transition:.2s;
+}
+.suggestion:hover{border-color:var(--purple);transform:translateY(-2px)}
+.suggestion b{display:block;margin:7px 0}
+.suggestion small{color:var(--muted)}
+.messages{display:flex;flex-direction:column;gap:20px}
+.msg{display:flex;gap:12px;align-items:flex-start}
+.msg.user{justify-content:flex-end}
+.bubble{
+ max-width:85%;padding:14px 17px;border-radius:16px;
+ line-height:1.7;white-space:pre-wrap;overflow-wrap:anywhere;
+ font-size:14px;
+}
+.ai .bubble{background:#191925;border:1px solid #2c2940}
+.user .bubble{background:#633ac0}
+.mini-avatar{
+ min-width:32px;height:32px;border-radius:11px;
+ display:grid;place-items:center;background:#7246ce;
+}
+.composer-area{
+ padding:15px 18px 12px;background:linear-gradient(transparent,#0b0b12 25%);
+}
+.composer{
+ max-width:800px;margin:auto;display:flex;align-items:center;
+ gap:10px;padding:9px;background:#171722;
+ border:1px solid #38304e;border-radius:18px;
+ box-shadow:0 0 35px #7544d51a;
+}
+.composer:focus-within{border-color:#9061ed}
+.composer input{
+ flex:1;min-width:0;background:transparent;border:0;
+ outline:0;color:white;padding:12px;font-size:15px;
+}
+.send{
+ width:43px;height:43px;border:0;border-radius:13px;
+ background:linear-gradient(135deg,#a176ff,#6537cb);
+ color:white;font-size:20px;cursor:pointer;
+}
+.send:disabled{opacity:.5}
+.disclaimer{text-align:center;color:#69677c;font-size:10px;margin:10px}
+@media(max-width:650px){
+ .sidebar{display:none}
+ .top{height:62px;padding:0 13px}
+ .content{padding:15px 13px}
+ .welcome{padding-top:8vh}
+ .suggestions{gap:8px}
+ .suggestion{padding:13px}
+ .composer-area{padding:10px}
+ .bubble{max-width:90%}
+}
+</style>
+</head>
+<body>
+<div class="app">
+
+<aside class="sidebar">
+ <div class="brand">
+  <div class="brand-icon">✦</div>
+  ZISAN AI
+ </div>
+
+ <button class="new" id="newChat">＋ New Conversation</button>
+
+ <div class="side-title">WORKSPACE</div>
+ <div class="history">✧ &nbsp; Explore AI<br>⌘ &nbsp; Conversations</div>
+
+ <div class="profile">
+  <div class="avatar">Z</div>
+  <div><b>ZISAN AI</b><br><span style="color:#888">Personal AI</span></div>
+ </div>
+</aside>
+
+<main class="main">
+ <header class="top">
+  <div style="font-weight:700">✦ <span class="gradient">ZISAN AI</span></div>
+  <select class="model" id="model">
+   <option value="deepseek-v4.1-flash-1017">DeepSeek</option>
+   <option value="gpt-6.2-astra">GPT Astra</option>
+   <option value="gpt-6.2-sol">GPT Sol</option>
+   <option value="claude-opus-5.5">Claude Opus</option>
+   <option value="gemini-4-carbon">Gemini</option>
+   <option value="qwen4-max">Qwen Max</option>
+   <option value="glm-5.4">GLM</option>
+   <option value="kimi-k3.1-pro">Kimi Pro</option>
+  </select>
+ </header>
+
+ <section class="content" id="content">
+  <div class="center">
+   <div class="welcome" id="welcome">
+    <div class="orb">✦</div>
+    <div class="status">YOUR PERSONAL AI ASSISTANT</div>
+    <h1>Intelligence,<br><span class="gradient">Beyond Limits.</span></h1>
+    <p class="sub">What would you like to explore today?</p>
+
+    <div class="suggestions">
+     <button class="suggestion" data-prompt="Write a Python program for beginners">
+      ⚡ <b>Code Assistant</b><small>Build something amazing</small>
+     </button>
+     <button class="suggestion" data-prompt="Teach me an interesting science fact">
+      ◈ <b>Learn Something</b><small>Explore new knowledge</small>
+     </button>
+     <button class="suggestion" data-prompt="Give me creative YouTube video ideas">
+      ✧ <b>Creative Ideas</b><small>Make something unique</small>
+     </button>
+     <button class="suggestion" data-prompt="Help me solve a difficult math problem">
+      ⌘ <b>Problem Solver</b><small>Find the solution</small>
+     </button>
+    </div>
+   </div>
+   <div class="messages" id="messages"></div>
+  </div>
+ </section>
+
+ <div class="composer-area">
+  <form class="composer" id="form">
+   <input id="input" placeholder="Message ZISAN AI..." autocomplete="off" required>
+   <button class="send" id="send" type="submit">↑</button>
+  </form>
+  <div class="disclaimer">ZISAN AI may make mistakes. Verify important information.</div>
+ </div>
+</main>
+</div>
+
+<script>
+const API="https://zisan-ai-api.shariarkhan950.workers.dev";
+const messagesEl=document.getElementById("messages");
+const content=document.getElementById("content");
+const form=document.getElementById("form");
+const input=document.getElementById("input");
+const send=document.getElementById("send");
+const model=document.getElementById("model");
+
+let history=[];
+
+function addMessage(text,type){
+ document.getElementById("welcome")?.remove();
+ const row=document.createElement("div");
+ row.className="msg "+type;
+
+ if(type==="ai"){
+  const icon=document.createElement("div");
+  icon.className="mini-avatar";
+  icon.textContent="✦";
+  row.appendChild(icon);
+ }
+
+ const bubble=document.createElement("div");
+ bubble.className="bubble";
+ bubble.textContent=text;
+ row.appendChild(bubble);
+ messagesEl.appendChild(row);
+ content.scrollTop=content.scrollHeight;
+ return bubble;
+}
+
+async function ask(question){
+ if(!question.trim() || send.disabled)return;
+
+ addMessage(question,"user");
+ history.push({role:"user",content:question});
+ send.disabled=true;
+ input.disabled=true;
+
+ const loading=addMessage("✦ Thinking...","ai");
+
+ try{
+  const res=await fetch(API,{
+   method:"POST",
+   headers:{"Content-Type":"application/json"},
+   body:JSON.stringify({
+    model:model.value,
+    messages:history
+   })
+  });
+
+  const data=await res.json();
+  if(!res.ok)throw new Error(data.error||data.message||"Request failed");
+
+  const answer=data.choices?.[0]?.message?.content;
+  if(!answer)throw new Error("No AI response received");
+
+  loading.textContent=answer;
+  history.push({role:"assistant",content:answer});
+
+ }catch(e){
+  loading.textContent="⚠️ "+e.message;
+  history.pop();
+ }finally{
+  send.disabled=false;
+  input.disabled=false;
+  input.focus();
+  content.scrollTop=content.scrollHeight;
+ }
+}
+
+form.addEventListener("submit",e=>{
+ e.preventDefault();
+ const q=input.value.trim();
+ if(!q)return;
+ input.value="";
+ ask(q);
+});
+
+document.querySelectorAll(".suggestion").forEach(btn=>{
+ btn.addEventListener("click",()=>ask(btn.dataset.prompt));
+});
+
+document.getElementById("newChat").addEventListener("click",()=>{
+ history=[];
+ messagesEl.innerHTML="";
+ document.querySelector(".center").prepend(
+  Object.assign(document.createElement("div"),{
+   className:"welcome",id:"welcome",innerHTML:
+   '<div class="orb">✦</div><div class="status">YOUR PERSONAL AI ASSISTANT</div><h1>Intelligence,<br><span class="gradient">Beyond Limits.</span></h1><p class="sub">What would you like to explore today?</p>'
+  })
+ );
+ input.value="";
+});
+</script>
+</body>
+</html>
