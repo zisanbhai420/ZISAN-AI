@@ -259,8 +259,14 @@ async function ask(question){
   });
 
   const data=await res.json();
-  if(!res.ok)throw new Error(data.error||data.message||"Request failed");
-
+  if(!res.ok) {
+  const detail = data.error || data.message || data;
+  throw new Error(
+    typeof detail === "string"
+      ? detail
+      : JSON.stringify(detail)
+  );
+}
   const answer=data.choices?.[0]?.message?.content;
   if(!answer)throw new Error("No AI response received");
 
